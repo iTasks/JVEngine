@@ -3,6 +3,8 @@
 **The Jazari–Vinci Prototyping Engine** — a planned, privacy-first tool for taking an invention from an initial idea through design, prototyping, and patent-document preparation.
 
 > **Status:** Product concept. The platform, implementation stack, and feature scope have not yet been finalized.
+>
+> **domain:** [jvengine.com](https://dash.cloudflare.com/ac7d978f9c19c152b3f191bc2597e533/jvengine.com)
 
 ## Product direction
 

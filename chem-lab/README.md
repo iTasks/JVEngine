@@ -122,7 +122,7 @@ privacy model and must be changed before implementation.
 ### Scope decisions
 
 - Subtype: perfume only.
-- Mode: offline, on-device only.
+- Mode: on-device only, offline for the time being.
 - Backend: none. No sync, no certification upload, and no INTERNET permission.
   Report output stays on the device and is exported only through the existing
   user-selected destination.

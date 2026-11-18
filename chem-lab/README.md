@@ -94,3 +94,57 @@ keystore and signing credentials out of Git. Upload the signed bundle to a
 Play Console internal testing track, complete the required store and policy
 declarations, and review the test results before promoting the release. Do not
 upload the CLI's debug APK.
+
+## Feasibility review and phased AI plan
+
+The proposal for an on-device Kotlin assistant with a cloud backend was
+reviewed against this app's current constraints. Verdict: the direction is
+feasible as a staged roadmap, but several parts conflict with the current
+privacy model and must be changed before implementation.
+
+### Feasibility verdict
+
+| Proposal item | Verdict | Notes |
+| :--- | :--- | :--- |
+| Jetpack Compose UI, Room DB, Kotlin, API 26+ | Already in place | `app/build.gradle.kts` uses Compose, Room 2.6.1, and `minSdk = 26`. |
+| On-device LLM via MediaPipe LLM Inference API | Feasible, verify first | Requires a multi-GB model file that cannot ship in the APK. Confirm the API's current status and supported model list before committing, since Google has been moving on-device LLM support to newer runtimes. Phi-3 support must be confirmed; Gemma 2B is the safer first choice. |
+| MLC LLM or llama.cpp as alternatives | Keep as fallbacks | Higher integration cost; no change to the recommendation. |
+| Background sync with WorkManager and Retrofit | Conflicts with current design | The app declares no Internet permission and disables backup. Adding sync requires a deliberate privacy decision, a new permission, and a user-visible opt-in. Automatic upload also conflicts with the proposal's own rule that data leaves the device only when the user certifies. |
+| FCM to deliver the certified PDF | Not recommended | Push payloads are not suited to PDFs and add a Google Play services dependency. Prefer an authenticated download or an explicit user-initiated pull. |
+| Two backends (Spring Boot and FastAPI) | Pick one | Running both increases operational cost. Choose a single backend for the MVP. |
+| Regulatory checks (REACH, IFRA) | Partly feasible | Regulatory text is available, but IFRA standards and some ECHA/vendor datasets have licence terms. Confirm licensing before loading them into Room. PubChem is usable with attribution and rate limits. |
+| LLM as the calculator (dilution, methanol and catalyst amounts, sugar correction) | Not feasible as stated | Calculations must be deterministic, unit-tested Kotlin code with source-cited formulas and named inputs. The LLM may only format, explain, or ask for missing inputs. A language model should not compute quantities for safety-relevant processes. |
+| Color from a photo with a local vision model | Not feasible on the text model | A 2B text model does not analyse images. Use CameraX for capture and a deterministic colour measurement, or defer until a vision-capable runtime is validated. |
+| Offline voice dictation with SpeechRecognizer | Conditionally feasible | Offline recognition needs a downloaded language pack and depends on the device's recogniser; test on target devices and confirm no network use. |
+| Six subtypes (perfume, cleaning, colour, biofuel, drinks, bio-degradable plastic) | Scope change | The app currently targets perfume, biofuel, plant enricher, and colour/dye. Cleaning, drinks, and plastic need explicit scope approval and their own reference data. |
+| Monetisation and consulting claims | Out of scope for the codebase | Business positioning is not validated by this repository. Do not state compliance or "IP-safe" guarantees in product copy without legal review. |
+
+### Phased plan
+
+1. **Model spike (no product change).** Confirm the on-device LLM runtime, a
+   model that fits target devices' RAM, and its licence. Measure load time,
+   memory use, and output quality on two physical devices of different class.
+   Decide go or no-go based on those numbers.
+2. **Deterministic core first.** Implement calculation modules (dilution,
+   biofuel feedstock ratios, batch correction, tensile-spec comparison) as
+   pure Kotlin with unit tests and cited formulas. Each calculation shows its
+   inputs, units, and assumptions. Scope to one subtype first.
+3. **Reference data.** Add a versioned, licensed reference table in Room with
+   a source, date, and licence recorded per row. Do not ship data whose terms
+   have not been checked.
+4. **Read-only assistant on the existing action model.** Extend the current
+   approve-then-run assistant so that a local model may only propose
+   formatting or explanations over stored records. Every model output is shown
+   as a draft that the user approves. Add tests that reject answers not
+   grounded in the Room context.
+5. **Optional, opt-in sync.** Only after a privacy decision: add an explicit
+   Internet permission, a visible sync setting, and a user-triggered upload of
+   a reviewed revision. Keep the backup-disabled default for everything else.
+   Update the "no Internet permission" statement in this README in the same
+   change.
+6. **Backend and certification.** Choose one backend. Certification returns a
+   report that the user downloads or explicitly pulls. Regulatory rules are
+   versioned and owned by the backend, not hard-coded in the app.
+7. **Release gates.** Each step keeps the existing emulator check, unit tests,
+   lint, and the Google Play handoff above. Evidence checks remain labelled as
+   non-certifying, as stated at the top of this README.

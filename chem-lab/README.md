@@ -94,3 +94,63 @@ keystore and signing credentials out of Git. Upload the signed bundle to a
 Play Console internal testing track, complete the required store and policy
 declarations, and review the test results before promoting the release. Do not
 upload the CLI's debug APK.
+
+## Feasibility review and phased AI plan
+
+The proposal for an on-device Kotlin assistant with a cloud backend was
+reviewed against this app's current constraints. Verdict: the direction is
+feasible as a staged roadmap, but several parts conflict with the current
+privacy model and must be changed before implementation.
+
+### Feasibility verdict
+
+| Proposal item | Verdict | Notes |
+| :--- | :--- | :--- |
+| Jetpack Compose UI, Room DB, Kotlin, API 26+ | Already in place | `app/build.gradle.kts` uses Compose, Room 2.6.1, and `minSdk = 26`. |
+| On-device LLM via MediaPipe LLM Inference API | Feasible, verify first | Requires a multi-GB model file that cannot ship in the APK. Confirm the API's current status and supported model list before committing, since Google has been moving on-device LLM support to newer runtimes. Phi-3 support must be confirmed; Gemma 2B is the safer first choice. |
+| MLC LLM or llama.cpp as alternatives | Keep as fallbacks | Higher integration cost; no change to the recommendation. |
+| Background sync with WorkManager and Retrofit | Conflicts with current design | The app declares no Internet permission and disables backup. Adding sync requires a deliberate privacy decision, a new permission, and a user-visible opt-in. Automatic upload also conflicts with the proposal's own rule that data leaves the device only when the user certifies. |
+| FCM to deliver the certified PDF | Not recommended | Push payloads are not suited to PDFs and add a Google Play services dependency. Prefer an authenticated download or an explicit user-initiated pull. |
+| Two backends (Spring Boot and FastAPI) | Pick one | Running both increases operational cost. Choose a single backend for the MVP. |
+| Regulatory checks (REACH, IFRA) | Partly feasible | Regulatory text is available, but IFRA standards and some ECHA/vendor datasets have licence terms. Confirm licensing before loading them into Room. PubChem is usable with attribution and rate limits. |
+| LLM as the calculator (dilution, methanol and catalyst amounts, sugar correction) | Not feasible as stated | Calculations must be deterministic, unit-tested Kotlin code with source-cited formulas and named inputs. The LLM may only format, explain, or ask for missing inputs. A language model should not compute quantities for safety-relevant processes. |
+| Color from a photo with a local vision model | Not feasible on the text model | A 2B text model does not analyse images. Use CameraX for capture and a deterministic colour measurement, or defer until a vision-capable runtime is validated. |
+| Offline voice dictation with SpeechRecognizer | Conditionally feasible | Offline recognition needs a downloaded language pack and depends on the device's recogniser; test on target devices and confirm no network use. |
+| Six subtypes (perfume, cleaning, colour, biofuel, drinks, bio-degradable plastic) | Scope change | The app currently targets perfume, biofuel, plant enricher, and colour/dye. Cleaning, drinks, and plastic need explicit scope approval and their own reference data. |
+| Monetisation and consulting claims | Out of scope for the codebase | Business positioning is not validated by this repository. Do not state compliance or "IP-safe" guarantees in product copy without legal review. |
+
+### Scope decisions
+
+- Subtype: perfume only.
+- Mode: on-device only, offline for the time being.
+- Backend: none. No sync, no certification upload, and no INTERNET permission.
+  Report output stays on the device and is exported only through the existing
+  user-selected destination.
+
+### Phased plan
+
+1. **Model spike (no product change).** Only if an on-device model is still
+   wanted: confirm the runtime, a model that fits target devices' RAM, and its
+   licence. Measure load time, memory use, and output quality on two physical
+   devices. Decide go or no-go on those numbers.
+2. **Deterministic perfume core.** `PerfumeBatch` in `Domain.kt` computes
+   fragrance concentrate and solvent masses from a batch total, and note masses
+   from note percentages. It rejects non-positive values, concentrations above
+   100%, duplicate notes, and note percentages that do not total 100%. Results
+   are mass-only (grams); no mass-to-volume conversion is made. Values are
+   rounded to four decimal places. Covered by `PerfumeBatchTest`.
+3. **Perfume reference data.** Add a versioned, licensed reference table in Room
+   with a source, date, and licence recorded per row, for example IFRA limits
+   and allergen flags. Do not ship data whose terms have not been checked.
+   Confirm the IFRA licence before loading it.
+4. **Read-only assistant on the existing action model.** Extend the current
+   approve-then-run assistant so that any local model may only propose
+   formatting or explanations over stored perfume records. Every model output is
+   a draft the user approves. Add tests that reject answers not grounded in the
+   Room context.
+5. **UI for the calculator.** Add a Compose screen to enter a batch total,
+   concentrate percentage, and note percentages, and show the computed masses
+   next to the saved revision.
+6. **Release gates.** Each step keeps the existing emulator check, unit tests,
+   lint, and the Google Play handoff above. Evidence checks remain labelled as
+   non-certifying, as stated at the top of this README.

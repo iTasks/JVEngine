@@ -1,6 +1,7 @@
 package com.jvengine.chemlab
 
 import java.math.BigDecimal
+import java.math.RoundingMode
 
 enum class Category(val label: String) {
     PERFUME("Perfume"), BIOFUEL("Biofuel"), PLANT_ENRICHER("Plant enricher"), COLOR("Color / dye")
@@ -54,5 +55,38 @@ object Formulation {
         val before = normalize(previous)
         val after = normalize(current)
         return (before.keys + after.keys).filter { before[it] != after[it] }
+    }
+}
+
+object PerfumeBatch {
+    private val decimal = Regex("""[0-9]{1,12}(\.[0-9]{1,8})?""")
+    private val scale = 4
+
+    data class Note(val name: String, val percent: String)
+    data class Result(val fragranceGrams: BigDecimal, val solventGrams: BigDecimal, val noteGrams: Map<String, BigDecimal>)
+
+    fun compute(totalGrams: String, concentratePercent: String, notes: List<Note>): Result {
+        val total = parse(totalGrams, "total batch mass")
+        val concentrate = parse(concentratePercent, "fragrance concentration")
+        require(concentrate <= BigDecimal("100")) { "Fragrance concentration cannot exceed 100%." }
+        require(notes.isNotEmpty() && notes.size <= 100) { "Enter 1 to 100 notes." }
+        require(notes.map { it.name.trim() }.toSet().size == notes.size) { "Use each note once." }
+        val percents = notes.map { parse(it.percent, "note ${it.name}") }
+        require(percents.fold(BigDecimal.ZERO, BigDecimal::add).compareTo(BigDecimal("100")) == 0) {
+            "Note percentages must total 100%."
+        }
+        val fragrance = total.multiply(concentrate).divide(BigDecimal("100"), scale, RoundingMode.HALF_EVEN)
+        val solvent = total.subtract(fragrance).setScale(scale, RoundingMode.HALF_EVEN)
+        val noteGrams = notes.zip(percents).associate { (note, percent) ->
+            note.name.trim() to fragrance.multiply(percent).divide(BigDecimal("100"), scale, RoundingMode.HALF_EVEN)
+        }
+        return Result(fragrance, solvent, noteGrams)
+    }
+
+    private fun parse(text: String, label: String): BigDecimal {
+        require(decimal.matches(text.trim())) { "Enter a decimal value for $label." }
+        val value = text.trim().toBigDecimal()
+        require(value > BigDecimal.ZERO) { "$label must be positive." }
+        return value
     }
 }

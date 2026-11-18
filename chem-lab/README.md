@@ -119,32 +119,38 @@ privacy model and must be changed before implementation.
 | Six subtypes (perfume, cleaning, colour, biofuel, drinks, bio-degradable plastic) | Scope change | The app currently targets perfume, biofuel, plant enricher, and colour/dye. Cleaning, drinks, and plastic need explicit scope approval and their own reference data. |
 | Monetisation and consulting claims | Out of scope for the codebase | Business positioning is not validated by this repository. Do not state compliance or "IP-safe" guarantees in product copy without legal review. |
 
+### Scope decisions
+
+- Subtype: perfume only.
+- Mode: offline, on-device only.
+- Backend: none. No sync, no certification upload, and no INTERNET permission.
+  Report output stays on the device and is exported only through the existing
+  user-selected destination.
+
 ### Phased plan
 
-1. **Model spike (no product change).** Confirm the on-device LLM runtime, a
-   model that fits target devices' RAM, and its licence. Measure load time,
-   memory use, and output quality on two physical devices of different class.
-   Decide go or no-go based on those numbers.
-2. **Deterministic core first.** Implement calculation modules (dilution,
-   biofuel feedstock ratios, batch correction, tensile-spec comparison) as
-   pure Kotlin with unit tests and cited formulas. Each calculation shows its
-   inputs, units, and assumptions. Scope to one subtype first.
-3. **Reference data.** Add a versioned, licensed reference table in Room with
-   a source, date, and licence recorded per row. Do not ship data whose terms
-   have not been checked.
+1. **Model spike (no product change).** Only if an on-device model is still
+   wanted: confirm the runtime, a model that fits target devices' RAM, and its
+   licence. Measure load time, memory use, and output quality on two physical
+   devices. Decide go or no-go on those numbers.
+2. **Deterministic perfume core.** `PerfumeBatch` in `Domain.kt` computes
+   fragrance concentrate and solvent masses from a batch total, and note masses
+   from note percentages. It rejects non-positive values, concentrations above
+   100%, duplicate notes, and note percentages that do not total 100%. Results
+   are mass-only (grams); no mass-to-volume conversion is made. Values are
+   rounded to four decimal places. Covered by `PerfumeBatchTest`.
+3. **Perfume reference data.** Add a versioned, licensed reference table in Room
+   with a source, date, and licence recorded per row, for example IFRA limits
+   and allergen flags. Do not ship data whose terms have not been checked.
+   Confirm the IFRA licence before loading it.
 4. **Read-only assistant on the existing action model.** Extend the current
-   approve-then-run assistant so that a local model may only propose
-   formatting or explanations over stored records. Every model output is shown
-   as a draft that the user approves. Add tests that reject answers not
-   grounded in the Room context.
-5. **Optional, opt-in sync.** Only after a privacy decision: add an explicit
-   Internet permission, a visible sync setting, and a user-triggered upload of
-   a reviewed revision. Keep the backup-disabled default for everything else.
-   Update the "no Internet permission" statement in this README in the same
-   change.
-6. **Backend and certification.** Choose one backend. Certification returns a
-   report that the user downloads or explicitly pulls. Regulatory rules are
-   versioned and owned by the backend, not hard-coded in the app.
-7. **Release gates.** Each step keeps the existing emulator check, unit tests,
+   approve-then-run assistant so that any local model may only propose
+   formatting or explanations over stored perfume records. Every model output is
+   a draft the user approves. Add tests that reject answers not grounded in the
+   Room context.
+5. **UI for the calculator.** Add a Compose screen to enter a batch total,
+   concentrate percentage, and note percentages, and show the computed masses
+   next to the saved revision.
+6. **Release gates.** Each step keeps the existing emulator check, unit tests,
    lint, and the Google Play handoff above. Evidence checks remain labelled as
    non-certifying, as stated at the top of this README.

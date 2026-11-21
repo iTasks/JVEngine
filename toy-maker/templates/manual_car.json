@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "manual_car",
+  "name": "Manual Car",
+  "category": "manual",
+  "summary": "Simple push car with a chassis, four wheels, and two axles.",
+  "materials": ["paper", "wood", "pla_3d"],
+  "use": "both",
+  "parameters": [
+    {"key": "body_length", "label": "Body length", "unit": "mm", "default": 90, "min": 60, "max": 150},
+    {"key": "body_width", "label": "Body width", "unit": "mm", "default": 40, "min": 25, "max": 60},
+    {"key": "wheel_diameter", "label": "Wheel diameter", "unit": "mm", "default": 25, "min": 15, "max": 40}
+  ],
+  "parts": [
+    {"id": "body", "shape": "rect", "size": {"w": "body_length", "h": "body_width"}, "thickness": 3, "quantity": 1, "cut_method": "laser"},
+    {"id": "wheel", "shape": "circle", "size": {"d": "wheel_diameter"}, "thickness": 3, "quantity": 4, "cut_method": "laser"},
+    {"id": "axle", "shape": "solid", "size": {"d": 4, "l": "body_width"}, "quantity": 2, "cut_method": "hand"}
+  ],
+  "joints": [
+    {"type": "axle", "parts": ["body", "axle"], "clearance": 0.3}
+  ],
+  "mechanism": {"power": "manual", "model": "rolling_glide", "inputs": ["wheel_diameter", "body_length"], "outputs": [{"name": "roll_distance", "unit": "mm"}]},
+  "tolerances": {"kerf_mm": 0.15, "fit_clearance_mm": 0.3, "min_wall_mm": 2, "print_overhang_deg": 45, "min_tab_mm": 3},
+  "feasibility": {"checks": ["min_wall", "kerf_fit", "part_fit", "cost_estimate", "time_estimate"], "cost_basis": "Material sheet area plus axles per unit; DIY versus batch of 100."},
+  "assembly": ["Insert axles through the body.", "Press wheels onto axle ends.", "Check that wheels spin freely."]
+}

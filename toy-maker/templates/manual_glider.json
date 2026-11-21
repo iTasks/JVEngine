@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "manual_glider",
+  "name": "Paper Glider",
+  "category": "manual",
+  "summary": "Hand-launched glider with a flat wing and tail.",
+  "materials": ["paper"],
+  "use": "both",
+  "parameters": [
+    {"key": "wing_span", "label": "Wing span", "unit": "mm", "default": 180, "min": 120, "max": 250},
+    {"key": "wing_chord", "label": "Wing chord", "unit": "mm", "default": 45, "min": 30, "max": 70},
+    {"key": "dihedral_deg", "label": "Wing dihedral", "unit": "deg", "default": 5, "min": 0, "max": 15}
+  ],
+  "parts": [
+    {"id": "wing", "shape": "polygon", "size": {"span": "wing_span", "chord": "wing_chord"}, "thickness": 0.2, "quantity": 1, "cut_method": "paper_cut"},
+    {"id": "tail", "shape": "polygon", "size": {"span": "wing_span", "chord": 25}, "thickness": 0.2, "quantity": 1, "cut_method": "paper_cut"},
+    {"id": "fuselage", "shape": "rect", "size": {"w": 120, "h": 15}, "thickness": 0.2, "quantity": 1, "cut_method": "paper_cut"}
+  ],
+  "joints": [
+    {"type": "glue", "parts": ["wing", "fuselage"], "clearance": 0}
+  ],
+  "mechanism": {"power": "manual", "model": "rolling_glide", "inputs": ["wing_span", "wing_chord", "dihedral_deg"], "outputs": [{"name": "glide_distance", "unit": "mm"}, {"name": "glide_time", "unit": "s"}]},
+  "tolerances": {"kerf_mm": 0, "fit_clearance_mm": 0, "min_wall_mm": 0.1, "print_overhang_deg": 0, "min_tab_mm": 5},
+  "feasibility": {"checks": ["part_fit", "cost_estimate", "time_estimate"], "cost_basis": "Paper sheet per unit; fold time for DIY."},
+  "assembly": ["Cut the parts along the lines.", "Fold the wing along the centre line and set the dihedral.", "Glue the wing to the fuselage.", "Glue the tail at the rear."]
+}

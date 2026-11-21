@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "rubber_band_propeller",
+  "name": "Rubber-Band Propeller",
+  "category": "rubber_band",
+  "summary": "Flying propeller toy driven by a twisted rubber band on a shaft.",
+  "materials": ["paper", "pla_3d"],
+  "use": "both",
+  "parameters": [
+    {"key": "blade_length", "label": "Blade length", "unit": "mm", "default": 90, "min": 50, "max": 150},
+    {"key": "blade_pitch_deg", "label": "Blade pitch", "unit": "deg", "default": 20, "min": 5, "max": 40},
+    {"key": "band_turns", "label": "Band turns", "unit": "turns", "default": 100, "min": 30, "max": 300}
+  ],
+  "parts": [
+    {"id": "blade", "shape": "polygon", "size": {"length": "blade_length", "pitch": "blade_pitch_deg"}, "thickness": 0.3, "quantity": 2, "cut_method": "paper_cut"},
+    {"id": "hub", "shape": "circle", "size": {"d": 10}, "thickness": 3, "quantity": 1, "cut_method": "print"},
+    {"id": "shaft", "shape": "solid", "size": {"d": 2, "l": 120}, "quantity": 1, "cut_method": "hand"}
+  ],
+  "joints": [
+    {"type": "press_fit", "parts": ["blade", "hub"], "clearance": 0.1}
+  ],
+  "mechanism": {"power": "rubber_band", "model": "band_torque", "inputs": ["band_turns", "blade_pitch_deg", "blade_length"], "outputs": [{"name": "stored_energy", "unit": "J"}, {"name": "flight_time", "unit": "s"}]},
+  "tolerances": {"kerf_mm": 0, "fit_clearance_mm": 0.1, "min_wall_mm": 1, "print_overhang_deg": 45, "min_tab_mm": 3},
+  "feasibility": {"checks": ["min_wall", "overhang", "part_fit", "cost_estimate", "time_estimate"], "cost_basis": "Paper, PLA hub, and band per unit; print batch versus DIY paper cut."},
+  "assembly": ["Fold the blades to the set pitch.", "Glue the blades into the hub.", "Thread the band through the hub and shaft.", "Wind and release."]
+}

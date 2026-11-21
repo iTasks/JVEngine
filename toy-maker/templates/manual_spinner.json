@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "manual_spinner",
+  "name": "Hand Spinner",
+  "category": "manual",
+  "summary": "Three-arm spinner with a central bearing, spun by hand.",
+  "materials": ["wood", "pla_3d"],
+  "use": "both",
+  "parameters": [
+    {"key": "arm_length", "label": "Arm length", "unit": "mm", "default": 60, "min": 40, "max": 80},
+    {"key": "thickness", "label": "Disc thickness", "unit": "mm", "default": 8, "min": 4, "max": 15},
+    {"key": "bearing_bore", "label": "Bearing bore", "unit": "mm", "default": 8, "min": 6, "max": 10}
+  ],
+  "parts": [
+    {"id": "arms", "shape": "polygon", "size": {"radius": "arm_length", "arms": 3}, "thickness": "thickness", "quantity": 1, "cut_method": "cnc"},
+    {"id": "bearing_seat", "shape": "circle", "size": {"d": "bearing_bore"}, "thickness": "thickness", "quantity": 1, "cut_method": "cnc"}
+  ],
+  "joints": [
+    {"type": "press_fit", "parts": ["arms", "bearing_seat"], "clearance": 0.05}
+  ],
+  "mechanism": {"power": "manual", "model": "spin_decay", "inputs": ["arm_length", "thickness"], "outputs": [{"name": "spin_time", "unit": "s"}]},
+  "tolerances": {"kerf_mm": 0.2, "fit_clearance_mm": 0.05, "min_wall_mm": 2, "print_overhang_deg": 45, "min_tab_mm": 3},
+  "feasibility": {"checks": ["min_wall", "kerf_fit", "part_fit", "cost_estimate", "time_estimate"], "cost_basis": "Wood or PLA mass per unit; CNC time for batch versus hand cutting for DIY."},
+  "assembly": ["Press the bearing into the centre.", "Check that the arms are balanced.", "Spin and test."]
+}

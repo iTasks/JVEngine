@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "spring_launch_car",
+  "name": "Spring-Launched Car",
+  "category": "spring",
+  "summary": "Car driven by a wound spring on a rear axle.",
+  "materials": ["wood", "pla_3d"],
+  "use": "both",
+  "parameters": [
+    {"key": "body_length", "label": "Body length", "unit": "mm", "default": 100, "min": 70, "max": 160},
+    {"key": "spring_turns", "label": "Spring turns", "unit": "turns", "default": 6, "min": 2, "max": 12},
+    {"key": "spring_wire_d", "label": "Spring wire diameter", "unit": "mm", "default": 1.2, "min": 0.8, "max": 2.0}
+  ],
+  "parts": [
+    {"id": "body", "shape": "rect", "size": {"w": "body_length", "h": 40}, "thickness": 6, "quantity": 1, "cut_method": "cnc"},
+    {"id": "spring", "shape": "solid", "size": {"d": 10, "turns": "spring_turns"}, "quantity": 1, "cut_method": "hand"},
+    {"id": "wheel", "shape": "circle", "size": {"d": 30}, "thickness": 6, "quantity": 4, "cut_method": "cnc"}
+  ],
+  "joints": [
+    {"type": "axle", "parts": ["body", "wheel"], "clearance": 0.3}
+  ],
+  "mechanism": {"power": "spring", "model": "spring_energy", "inputs": ["spring_turns", "spring_wire_d", "body_length"], "outputs": [{"name": "stored_energy", "unit": "J"}, {"name": "launch_distance", "unit": "mm"}]},
+  "tolerances": {"kerf_mm": 0.2, "fit_clearance_mm": 0.3, "min_wall_mm": 3, "print_overhang_deg": 45, "min_tab_mm": 4},
+  "feasibility": {"checks": ["min_wall", "kerf_fit", "part_fit", "cost_estimate", "time_estimate"], "cost_basis": "Spring wire and wood per unit; spring winding time for DIY."},
+  "assembly": ["Wind the spring around the rear axle.", "Fix the spring ends to the body and axle.", "Attach the wheels.", "Hold the car, pull back, and release."]
+}

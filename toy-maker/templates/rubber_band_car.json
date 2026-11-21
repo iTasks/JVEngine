@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "rubber_band_car",
+  "name": "Rubber-Band Car",
+  "category": "rubber_band",
+  "summary": "Car powered by a rubber band wound around the rear axle.",
+  "materials": ["paper", "wood", "pla_3d"],
+  "use": "both",
+  "parameters": [
+    {"key": "body_length", "label": "Body length", "unit": "mm", "default": 120, "min": 80, "max": 180},
+    {"key": "band_turns", "label": "Band turns", "unit": "turns", "default": 20, "min": 5, "max": 60},
+    {"key": "wheel_diameter", "label": "Wheel diameter", "unit": "mm", "default": 40, "min": 25, "max": 60}
+  ],
+  "parts": [
+    {"id": "chassis", "shape": "rect", "size": {"w": "body_length", "h": 50}, "thickness": 3, "quantity": 1, "cut_method": "laser"},
+    {"id": "rear_wheel", "shape": "circle", "size": {"d": "wheel_diameter"}, "thickness": 3, "quantity": 2, "cut_method": "laser"},
+    {"id": "front_wheel", "shape": "circle", "size": {"d": "wheel_diameter"}, "thickness": 3, "quantity": 2, "cut_method": "laser"},
+    {"id": "axle", "shape": "solid", "size": {"d": 3, "l": 50}, "quantity": 2, "cut_method": "hand"}
+  ],
+  "joints": [
+    {"type": "axle", "parts": ["chassis", "axle"], "clearance": 0.3}
+  ],
+  "mechanism": {"power": "rubber_band", "model": "band_torque", "inputs": ["band_turns", "wheel_diameter", "body_length"], "outputs": [{"name": "stored_energy", "unit": "J"}, {"name": "run_distance", "unit": "mm"}]},
+  "tolerances": {"kerf_mm": 0.15, "fit_clearance_mm": 0.3, "min_wall_mm": 2, "print_overhang_deg": 45, "min_tab_mm": 3},
+  "feasibility": {"checks": ["min_wall", "kerf_fit", "part_fit", "cost_estimate", "time_estimate"], "cost_basis": "Sheet, axles, and band per unit; laser batch versus DIY hand cut."},
+  "assembly": ["Mount the axles through the chassis.", "Attach the rear wheels with a hook on the rear axle.", "Loop the band from the front axle hook to the rear hook.", "Wind the rear wheels and release."]
+}

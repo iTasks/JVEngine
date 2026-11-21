@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "doll_articulated",
+  "name": "Articulated Doll",
+  "category": "doll",
+  "summary": "Jointed doll with a head, torso, and four limbs that move on pin joints.",
+  "materials": ["wood", "pla_3d", "paper"],
+  "use": "both",
+  "parameters": [
+    {"key": "height", "label": "Doll height", "unit": "mm", "default": 180, "min": 100, "max": 300},
+    {"key": "limb_length", "label": "Limb length", "unit": "mm", "default": 50, "min": 30, "max": 90},
+    {"key": "joint_range_deg", "label": "Joint range", "unit": "deg", "default": 90, "min": 45, "max": 150}
+  ],
+  "parts": [
+    {"id": "head", "shape": "solid", "size": {"d": 30}, "quantity": 1, "cut_method": "print"},
+    {"id": "torso", "shape": "rect", "size": {"w": 40, "h": "height"}, "thickness": 8, "quantity": 1, "cut_method": "cnc"},
+    {"id": "limb", "shape": "rect", "size": {"w": 10, "h": "limb_length"}, "thickness": 6, "quantity": 4, "cut_method": "cnc"}
+  ],
+  "joints": [
+    {"type": "pin", "parts": ["head", "torso"], "clearance": 0.3},
+    {"type": "pin", "parts": ["limb", "torso"], "clearance": 0.3}
+  ],
+  "mechanism": {"power": "manual", "model": "joint_pose", "inputs": ["limb_length", "joint_range_deg"], "outputs": [{"name": "reach", "unit": "mm"}]},
+  "tolerances": {"kerf_mm": 0.2, "fit_clearance_mm": 0.3, "min_wall_mm": 2, "print_overhang_deg": 45, "min_tab_mm": 3},
+  "feasibility": {"checks": ["min_wall", "overhang", "part_fit", "cost_estimate", "time_estimate"], "cost_basis": "Wood or PLA per unit plus pins; CNC batch versus DIY hand cut."},
+  "assembly": ["Pin each limb to the torso.", "Attach the head to the torso.", "Check that every joint moves within its range."]
+}

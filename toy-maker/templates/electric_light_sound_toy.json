@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "electric_light_sound_toy",
+  "name": "Light and Sound Toy",
+  "category": "electric",
+  "summary": "Toy with an LED and buzzer that switch on when a button is pressed.",
+  "materials": ["pla_3d", "paper"],
+  "use": "mass_production",
+  "parameters": [
+    {"key": "case_width", "label": "Case width", "unit": "mm", "default": 60, "min": 40, "max": 100},
+    {"key": "led_count", "label": "LED count", "unit": "count", "default": 3, "min": 1, "max": 8},
+    {"key": "button_travel", "label": "Button travel", "unit": "mm", "default": 1.5, "min": 0.5, "max": 3}
+  ],
+  "parts": [
+    {"id": "case_front", "shape": "rect", "size": {"w": "case_width", "h": 40}, "thickness": 2, "quantity": 1, "cut_method": "print"},
+    {"id": "case_back", "shape": "rect", "size": {"w": "case_width", "h": 40}, "thickness": 2, "quantity": 1, "cut_method": "print"},
+    {"id": "button", "shape": "circle", "size": {"d": 10}, "thickness": 3, "quantity": 1, "cut_method": "print"}
+  ],
+  "joints": [
+    {"type": "press_fit", "parts": ["case_front", "case_back"], "clearance": 0.15}
+  ],
+  "mechanism": {"power": "battery", "model": "joint_pose", "inputs": ["led_count", "button_travel"], "outputs": [{"name": "led_on_time", "unit": "s"}]},
+  "tolerances": {"kerf_mm": 0, "fit_clearance_mm": 0.15, "min_wall_mm": 1.5, "print_overhang_deg": 45, "min_tab_mm": 3},
+  "feasibility": {"checks": ["min_wall", "overhang", "part_fit", "cost_estimate", "time_estimate"], "cost_basis": "LED, buzzer, coin cell, and PLA per unit; pick-and-place batch versus DIY wiring."},
+  "assembly": ["Mount the LEDs and buzzer on the circuit board.", "Place the button in the front case.", "Close the case with the back half.", "Press the button to test."]
+}

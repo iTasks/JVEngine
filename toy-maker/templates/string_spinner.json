@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "string_spinner",
+  "name": "String-Driven Spinner",
+  "category": "string",
+  "summary": "Top spun by pulling a string wound around a drive pulley.",
+  "materials": ["wood", "pla_3d", "paper"],
+  "use": "both",
+  "parameters": [
+    {"key": "top_diameter", "label": "Top diameter", "unit": "mm", "default": 50, "min": 30, "max": 70},
+    {"key": "pulley_diameter", "label": "Pulley diameter", "unit": "mm", "default": 12, "min": 8, "max": 20},
+    {"key": "string_length", "label": "String length", "unit": "mm", "default": 400, "min": 200, "max": 800}
+  ],
+  "parts": [
+    {"id": "top", "shape": "solid", "size": {"d": "top_diameter", "h": 20}, "quantity": 1, "cut_method": "cnc"},
+    {"id": "pulley", "shape": "circle", "size": {"d": "pulley_diameter"}, "thickness": 6, "quantity": 1, "cut_method": "print"},
+    {"id": "stem", "shape": "solid", "size": {"d": 4, "l": 20}, "quantity": 1, "cut_method": "hand"}
+  ],
+  "joints": [
+    {"type": "press_fit", "parts": ["top", "stem"], "clearance": 0.05},
+    {"type": "axle", "parts": ["pulley", "stem"], "clearance": 0.1}
+  ],
+  "mechanism": {"power": "string", "model": "yoyo_spin", "inputs": ["top_diameter", "pulley_diameter", "string_length"], "outputs": [{"name": "spin_time", "unit": "s"}, {"name": "spin_speed", "unit": "rpm"}]},
+  "tolerances": {"kerf_mm": 0.2, "fit_clearance_mm": 0.05, "min_wall_mm": 2, "print_overhang_deg": 45, "min_tab_mm": 3},
+  "feasibility": {"checks": ["min_wall", "overhang", "part_fit", "cost_estimate", "time_estimate"], "cost_basis": "Wood or PLA per unit; batch CNC versus DIY turning."},
+  "assembly": ["Press the stem into the top.", "Fit the pulley onto the stem.", "Wind the string around the pulley and pull to spin."]
+}

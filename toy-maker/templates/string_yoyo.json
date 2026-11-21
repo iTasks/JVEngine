@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "string_yoyo",
+  "name": "Yo-Yo",
+  "category": "string",
+  "summary": "Two discs joined by an axle, rolled up and down a string.",
+  "materials": ["wood", "pla_3d"],
+  "use": "both",
+  "parameters": [
+    {"key": "disc_diameter", "label": "Disc diameter", "unit": "mm", "default": 55, "min": 40, "max": 70},
+    {"key": "disc_thickness", "label": "Disc thickness", "unit": "mm", "default": 8, "min": 5, "max": 15},
+    {"key": "string_length", "label": "String length", "unit": "mm", "default": 800, "min": 500, "max": 1200}
+  ],
+  "parts": [
+    {"id": "disc", "shape": "circle", "size": {"d": "disc_diameter"}, "thickness": "disc_thickness", "quantity": 2, "cut_method": "cnc"},
+    {"id": "axle", "shape": "solid", "size": {"d": 6, "l": 12}, "quantity": 1, "cut_method": "print"}
+  ],
+  "joints": [
+    {"type": "axle", "parts": ["disc", "axle"], "clearance": 0.1}
+  ],
+  "mechanism": {"power": "string", "model": "yoyo_spin", "inputs": ["disc_diameter", "disc_thickness", "string_length"], "outputs": [{"name": "spin_time", "unit": "s"}, {"name": "moment_of_inertia", "unit": "g"}]},
+  "tolerances": {"kerf_mm": 0.2, "fit_clearance_mm": 0.1, "min_wall_mm": 2, "print_overhang_deg": 45, "min_tab_mm": 3},
+  "feasibility": {"checks": ["min_wall", "part_fit", "cost_estimate", "time_estimate"], "cost_basis": "Wood or PLA per unit; CNC batch versus hand turning for DIY."},
+  "assembly": ["Glue or press the two discs onto the axle.", "Tie the string to the axle.", "Hold the loop and let the yo-yo fall, then rewind."]
+}

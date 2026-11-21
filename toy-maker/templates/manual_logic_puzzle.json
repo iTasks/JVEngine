@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "manual_logic_puzzle",
+  "name": "Logic Puzzle Box",
+  "category": "manual",
+  "summary": "Interlocking wooden or printed puzzle that needs a set order of moves to open.",
+  "materials": ["wood", "pla_3d", "paper"],
+  "use": "both",
+  "parameters": [
+    {"key": "box_size", "label": "Box side length", "unit": "mm", "default": 80, "min": 50, "max": 120},
+    {"key": "slide_clearance", "label": "Slide clearance", "unit": "mm", "default": 0.4, "min": 0.2, "max": 1.0},
+    {"key": "lid_count", "label": "Locking pins", "unit": "count", "default": 2, "min": 1, "max": 4}
+  ],
+  "parts": [
+    {"id": "panel", "shape": "rect", "size": {"w": "box_size", "h": "box_size"}, "thickness": 4, "quantity": 6, "cut_method": "cnc"},
+    {"id": "slider", "shape": "rect", "size": {"w": "box_size", "h": 20}, "thickness": 4, "quantity": 2, "cut_method": "cnc"},
+    {"id": "pin", "shape": "solid", "size": {"d": 3, "l": 10}, "quantity": "lid_count", "cut_method": "print"}
+  ],
+  "joints": [
+    {"type": "tab_slot", "parts": ["panel", "slider"], "clearance": "slide_clearance"}
+  ],
+  "mechanism": {"power": "manual", "model": "joint_pose", "inputs": ["slide_clearance", "lid_count"], "outputs": [{"name": "unlock_sequence_length", "unit": "count"}]},
+  "tolerances": {"kerf_mm": 0.2, "fit_clearance_mm": 0.4, "min_wall_mm": 3, "print_overhang_deg": 45, "min_tab_mm": 4},
+  "feasibility": {"checks": ["min_wall", "overhang", "kerf_fit", "tab_width", "part_fit", "cost_estimate"], "cost_basis": "Sheet or filament per unit; CNC batch versus DIY saw cut."},
+  "assembly": ["Glue the panels into a box shape without the lid.", "Slide the sliders into their slots.", "Insert the locking pins.", "Close the lid and test the unlock order."]
+}

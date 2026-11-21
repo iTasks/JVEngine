@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "electric_motor_toy",
+  "name": "Battery Motor Toy",
+  "category": "electric",
+  "summary": "Small toy car or spinner driven by a DC motor and a single coin cell or AA battery.",
+  "materials": ["pla_3d", "wood"],
+  "use": "mass_production",
+  "parameters": [
+    {"key": "body_length", "label": "Body length", "unit": "mm", "default": 90, "min": 60, "max": 140},
+    {"key": "battery_voltage", "label": "Battery voltage", "unit": "mm", "default": 3, "min": 1.5, "max": 6},
+    {"key": "gear_ratio", "label": "Gear ratio", "unit": "ratio", "default": 10, "min": 1, "max": 50}
+  ],
+  "parts": [
+    {"id": "chassis", "shape": "rect", "size": {"w": "body_length", "h": 45}, "thickness": 4, "quantity": 1, "cut_method": "print"},
+    {"id": "battery_holder", "shape": "rect", "size": {"w": 30, "h": 20}, "thickness": 2, "quantity": 1, "cut_method": "print"},
+    {"id": "gear", "shape": "circle", "size": {"d": 12}, "thickness": 4, "quantity": 2, "cut_method": "print"}
+  ],
+  "joints": [
+    {"type": "press_fit", "parts": ["chassis", "battery_holder"], "clearance": 0.2}
+  ],
+  "mechanism": {"power": "battery", "model": "dc_motor", "inputs": ["battery_voltage", "gear_ratio", "body_length"], "outputs": [{"name": "speed", "unit": "mm"}, {"name": "run_time", "unit": "s"}]},
+  "tolerances": {"kerf_mm": 0, "fit_clearance_mm": 0.2, "min_wall_mm": 2, "print_overhang_deg": 45, "min_tab_mm": 3},
+  "feasibility": {"checks": ["min_wall", "overhang", "part_fit", "cost_estimate", "time_estimate"], "cost_basis": "Motor, battery, switch, and PLA per unit; batch assembly versus DIY soldering."},
+  "assembly": ["Mount the motor in the chassis.", "Fit the gears on the motor and axle.", "Place the battery holder and wire the switch.", "Test the drive."]
+}

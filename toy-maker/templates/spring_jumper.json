@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "spring_jumper",
+  "name": "Spring Jumper",
+  "category": "spring",
+  "summary": "Hopping toy that stores energy in a compression spring and jumps when released.",
+  "materials": ["pla_3d", "wood"],
+  "use": "mass_production",
+  "parameters": [
+    {"key": "spring_length", "label": "Spring free length", "unit": "mm", "default": 40, "min": 20, "max": 70},
+    {"key": "spring_rate", "label": "Spring rate", "unit": "ratio", "default": 0.5, "min": 0.1, "max": 2.0},
+    {"key": "compression", "label": "Compression", "unit": "mm", "default": 15, "min": 5, "max": 30}
+  ],
+  "parts": [
+    {"id": "base", "shape": "circle", "size": {"d": 50}, "thickness": 5, "quantity": 1, "cut_method": "print"},
+    {"id": "top", "shape": "circle", "size": {"d": 40}, "thickness": 5, "quantity": 1, "cut_method": "print"},
+    {"id": "spring", "shape": "solid", "size": {"d": 20, "l": "spring_length"}, "quantity": 1, "cut_method": "hand"}
+  ],
+  "joints": [
+    {"type": "press_fit", "parts": ["base", "top"], "clearance": 0.2}
+  ],
+  "mechanism": {"power": "spring", "model": "spring_energy", "inputs": ["spring_length", "spring_rate", "compression"], "outputs": [{"name": "stored_energy", "unit": "J"}, {"name": "jump_height", "unit": "mm"}]},
+  "tolerances": {"kerf_mm": 0, "fit_clearance_mm": 0.2, "min_wall_mm": 2, "print_overhang_deg": 45, "min_tab_mm": 3},
+  "feasibility": {"checks": ["min_wall", "overhang", "part_fit", "cost_estimate", "time_estimate"], "cost_basis": "Filament and spring per unit; injection-moulding or batch print for mass production."},
+  "assembly": ["Insert the spring into the base cavity.", "Press the top onto the base.", "Press down and release to jump."]
+}

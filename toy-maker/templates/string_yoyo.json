@@ -18,7 +18,7 @@
   "joints": [
     {"type": "axle", "parts": ["disc", "axle"], "clearance": 0.1}
   ],
-  "mechanism": {"power": "string", "model": "yoyo_spin", "inputs": ["disc_diameter", "disc_thickness", "string_length"], "outputs": [{"name": "spin_time", "unit": "s"}, {"name": "moment_of_inertia", "unit": "g"}]},
+  "mechanism": {"power": "string", "model": "yoyo_spin", "inputs": ["disc_diameter", "disc_thickness", "string_length"], "outputs": [{"name": "spin_time", "unit": "s"}, {"name": "moment_of_inertia", "unit": "g_mm2"}]},
   "tolerances": {"kerf_mm": 0.2, "fit_clearance_mm": 0.1, "min_wall_mm": 2, "print_overhang_deg": 45, "min_tab_mm": 3},
   "feasibility": {"checks": ["min_wall", "part_fit", "cost_estimate", "time_estimate"], "cost_basis": "Wood or PLA per unit; CNC batch versus hand turning for DIY."},
   "assembly": ["Glue or press the two discs onto the axle.", "Tie the string to the axle.", "Hold the loop and let the yo-yo fall, then rewind."]

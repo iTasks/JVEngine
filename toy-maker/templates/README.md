@@ -15,6 +15,10 @@ JSON so any app can read it.
 - Masses are in grams (`g`).
 - Energy is in joules (`J`).
 - Times are in seconds (`s`).
+- Voltages are in volts (`V`).
+- Spring rates are in newtons per millimetre (`N_per_mm`).
+- Speeds are in millimetres per second (`mm_per_s`).
+- Moments of inertia are in gram-millimetres squared (`g_mm2`).
 
 ## Top-level fields
 
@@ -41,7 +45,7 @@ Each entry:
 
 - `key`: snake_case name used in formulas and by the editor.
 - `label`: display label.
-- `unit`: `mm`, `deg`, `g`, `turns`, `count`, or `ratio`.
+- `unit`: `mm`, `deg`, `g`, `V`, `N_per_mm`, `turns`, `count`, or `ratio` (see Units for the others).
 - `default`: default value.
 - `min` and `max`: allowed range.
 

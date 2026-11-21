@@ -8,7 +8,7 @@
   "use": "mass_production",
   "parameters": [
     {"key": "spring_length", "label": "Spring free length", "unit": "mm", "default": 40, "min": 20, "max": 70},
-    {"key": "spring_rate", "label": "Spring rate", "unit": "ratio", "default": 0.5, "min": 0.1, "max": 2.0},
+    {"key": "spring_rate", "label": "Spring rate", "unit": "N_per_mm", "default": 0.5, "min": 0.1, "max": 2.0},
     {"key": "compression", "label": "Compression", "unit": "mm", "default": 15, "min": 5, "max": 30}
   ],
   "parts": [

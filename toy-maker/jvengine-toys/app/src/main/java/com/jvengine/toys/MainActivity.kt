@@ -1,9 +1,14 @@
 package com.jvengine.toys
 
 import android.app.Activity
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 import com.jvengine.toys.data.ToyDatabase
@@ -37,6 +43,8 @@ import com.jvengine.toys.domain.DesignAssistant
 import com.jvengine.toys.domain.Design
 import com.jvengine.toys.domain.Evaluation
 import com.jvengine.toys.domain.Exporter
+import com.jvengine.toys.domain.Logo
+import com.jvengine.toys.domain.PatentDraft
 import com.jvengine.toys.domain.Template
 import com.jvengine.toys.domain.TemplateCodec
 import com.jvengine.toys.domain.NoLanguageModel
@@ -60,7 +68,8 @@ class MainActivity : ComponentActivity() {
                     onSaveDesign = { t, material, values ->
                         lifecycleScope.launch { repo.saveDesign(t.id, material, values.entries.joinToString(";") { "${it.key}=${it.value}" }) }
                     },
-                    onExport = { e -> exportDesign(this, e) },
+                    onExport = { e, logoSource -> exportDesign(this, e, logoSource) },
+                    onPatent = { e, logoSource -> patentDesign(this, e, logoSource) },
                     onDraft = { request, base -> DesignAssistant.draft(request, base) },
                     assistant = NoLanguageModel,
                 )
@@ -68,11 +77,33 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun exportDesign(activity: Activity, e: Evaluation): String {
-        val dir = File(activity.getExternalFilesDir(null), "exports/${e.template.id}_${e.material}")
-        dir.mkdirs()
-        return Exporter.export(e, dir).joinToString { it.name }
+    private fun exportDir(activity: Activity, e: Evaluation): File =
+        File(activity.getExternalFilesDir(null), "exports/${e.template.id}_${e.material}").apply { mkdirs() }
+
+    private fun logoFor(dir: File, logoSource: File?): Logo? {
+        if (logoSource == null) return null
+        logoSource.copyTo(File(dir, LOGO_NAME), overwrite = true)
+        return Logo(LOGO_NAME, LOGO_SIZE_MM, LOGO_SIZE_MM)
     }
+
+    private fun exportDesign(activity: Activity, e: Evaluation, logoSource: File?): String {
+        val dir = exportDir(activity, e)
+        return Exporter.export(e, dir, logoFor(dir, logoSource)).joinToString { it.name }
+    }
+
+    private fun patentDesign(activity: Activity, e: Evaluation, logoSource: File?): String {
+        val dir = exportDir(activity, e)
+        return Exporter.patentDraft(e, dir, logoFor(dir, logoSource)).name
+    }
+}
+
+private const val LOGO_NAME = "logo.png"
+private const val LOGO_SIZE_MM = 20.0
+
+private fun saveLogo(context: android.content.Context, bitmap: Bitmap): File {
+    val file = File(context.filesDir, LOGO_NAME)
+    file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    return file
 }
 
 private enum class Screen { LIBRARY, DESIGN }
@@ -83,7 +114,8 @@ fun ToyApp(
     loadErrors: List<String>,
     onImport: (String) -> Unit,
     onSaveDesign: (Template, String, Map<String, Double>) -> Unit,
-    onExport: (Evaluation) -> String,
+    onExport: (Evaluation, File?) -> String,
+    onPatent: (Evaluation, File?) -> String,
     onDraft: (String, Template) -> Template,
     assistant: com.jvengine.toys.domain.LanguageModel,
 ) {
@@ -131,6 +163,7 @@ fun ToyApp(
                     onBack = { screen = Screen.LIBRARY },
                     onSave = { material, values -> onSaveDesign(t, material, values) },
                     onExport = onExport,
+                    onPatent = onPatent,
                     onDraft = { request -> onDraft(request, t) },
                     assistant = assistant,
                 )
@@ -144,13 +177,23 @@ private fun DesignScreen(
     template: Template,
     onBack: () -> Unit,
     onSave: (String, Map<String, Double>) -> Unit,
-    onExport: (Evaluation) -> String,
+    onExport: (Evaluation, File?) -> String,
+    onPatent: (Evaluation, File?) -> String,
     onDraft: (String) -> Template,
     assistant: com.jvengine.toys.domain.LanguageModel,
 ) {
     var material by remember(template) { mutableStateOf(template.materials.first()) }
     var values by remember(template) { mutableStateOf(template.parameters.associate { it.key to it.default }) }
     var status by remember { mutableStateOf("") }
+    val context = LocalContext.current
+    var logoFile by remember { mutableStateOf<File?>(null) }
+    val pickLogo = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        uri?.let { context.contentResolver.openInputStream(it)?.use { stream -> BitmapFactory.decodeStream(stream) } }
+            ?.let { logoFile = saveLogo(context, it) }
+    }
+    val takeLogo = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { bitmap ->
+        bitmap?.let { logoFile = saveLogo(context, it) }
+    }
     val evaluation = Design.evaluate(template, values, material)
 
     Column(Modifier.fillMaxSize()) {
@@ -179,8 +222,14 @@ private fun DesignScreen(
         }
         Row {
             Button(onClick = { onSave(material, evaluation.values); status = "Saved" }) { Text("Save") }
-            Button(onClick = { status = "Exported: " + onExport(evaluation) }) { Text("Export") }
         }
+        Row {
+            Button(onClick = { pickLogo.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Text("Logo from gallery") }
+            Button(onClick = { takeLogo.launch(null) }) { Text("Logo from camera") }
+            Button(onClick = { status = "Patent draft: " + onPatent(evaluation, logoFile) }) { Text("Patent draft") }
+        }
+        logoFile?.let { Text("Logo: ${it.name}") }
+        Button(onClick = { status = "Exported: " + onExport(evaluation, logoFile) }) { Text("Export") }
         if (status.isNotEmpty()) Text(status)
         if (assistant.available) Text("On-device assistant available")
     }

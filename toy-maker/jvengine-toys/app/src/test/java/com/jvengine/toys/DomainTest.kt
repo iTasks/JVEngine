@@ -4,11 +4,15 @@ import com.jvengine.toys.domain.Design
 import com.jvengine.toys.domain.DesignAssistant
 import com.jvengine.toys.domain.Exporter
 import com.jvengine.toys.domain.Geometry
+import com.jvengine.toys.domain.Logo
+import com.jvengine.toys.domain.PatentDraft
 import com.jvengine.toys.domain.Status
 import com.jvengine.toys.domain.TemplateCodec
 import com.jvengine.toys.domain.Template
 import java.io.File
 import kotlin.math.PI
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.Test
@@ -85,6 +89,37 @@ class DomainTest {
         assertTrue(files.any { it.name == "summary.txt" })
         assertTrue(files.any { it.name == "bill_of_materials.csv" })
         assertTrue(files.any { it.extension == "svg" })
+        dir.deleteRecursively()
+    }
+
+    @Test
+    fun logoIsPlacedOnFirstFlatPart() {
+        val t = loadAll().first { it.id == "manual_glider" }
+        val dir = kotlin.io.path.createTempDirectory("toys").toFile()
+        Exporter.export(Design.evaluate(t, emptyMap(), "paper"), dir, Logo("logo.png", 20.0, 10.0))
+        val withLogo = dir.listFiles { f -> f.extension == "svg" }!!.filter { it.readText().contains("<image href=\"logo.png\"") }
+        assertEquals(1, withLogo.size)
+        dir.deleteRecursively()
+    }
+
+    @Test
+    fun logoFileNameIsRestricted() {
+        assertFailsWith<IllegalArgumentException> { Logo("../evil.png", 10.0, 10.0) }
+        assertFailsWith<IllegalArgumentException> { Logo("a\"b.png", 10.0, 10.0) }
+        assertFailsWith<IllegalArgumentException> { Logo("logo.png", 0.0, 10.0) }
+    }
+
+    @Test
+    fun patentDraftIncludesDisclaimerAndClaims() {
+        val t = loadAll().first { it.id == "manual_car" }
+        val e = Design.evaluate(t, emptyMap(), "wood")
+        val text = PatentDraft.draft(e, Logo("logo.png", 15.0, 15.0))
+        assertTrue(text.contains(PatentDraft.DISCLAIMER))
+        assertTrue(text.contains("CLAIMS"))
+        assertTrue(text.contains("ORNAMENTATION"))
+        assertFalse(PatentDraft.draft(e).contains("ORNAMENTATION"))
+        val dir = kotlin.io.path.createTempDirectory("toys").toFile()
+        assertTrue(Exporter.patentDraft(e, dir).readText().contains(t.name))
         dir.deleteRecursively()
     }
 }
